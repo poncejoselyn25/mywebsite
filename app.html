@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Monthly Budget Calculator</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f0f4f8;
+            color: #222222;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background-color: #2c3e50;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #34495e;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            display: none;
+        }
+        .bar-bg {
+            width: 100%;
+            height: 20px;
+            background-color: #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #2e8b57;
+            transition: width 0.4s ease;
+        }
+        .status {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="scratch.html" class="back-link">← Back to My Hobby Page</a>
+        <h1>Monthly Budget Calculator</h1>
+
+        <label for="income">Monthly Income ($)</label>
+        <input type="number" id="income" placeholder="e.g. 2500">
+
+        <label for="rent">Rent / Housing ($)</label>
+        <input type="number" id="rent" placeholder="e.g. 900">
+
+        <label for="food">Food & Groceries ($)</label>
+        <input type="number" id="food" placeholder="e.g. 400">
+
+        <label for="other">Other Expenses ($)</label>
+        <input type="number" id="other" placeholder="e.g. 300">
+
+        <label for="goal">Monthly Savings Goal ($)</label>
+        <input type="number" id="goal" placeholder="e.g. 500">
+
+        <button onclick="calculateBudget()">Calculate Budget</button>
+
+        <div class="results" id="results">
+            <p><strong>Total Expenses:</strong> $<span id="totalExpenses">0</span></p>
+            <p><strong>Money Left Over:</strong> $<span id="leftover">0</span></p>
+            <p><strong>Savings Goal Progress:</strong></p>
+            <div class="bar-bg">
+                <div class="bar-fill" id="barFill"></div>
+            </div>
+            <p class="status" id="statusText"></p>
+        </div>
+    </div>
+
+    <script>
+        function calculateBudget() {
+            const income = parseFloat(document.getElementById('income').value) || 0;
+            const rent = parseFloat(document.getElementById('rent').value) || 0;
+            const food = parseFloat(document.getElementById('food').value) || 0;
+            const other = parseFloat(document.getElementById('other').value) || 0;
+            const goal = parseFloat(document.getElementById('goal').value) || 0;
+
+            const totalExpenses = rent + food + other;
+            const leftover = income - totalExpenses;
+
+            document.getElementById('totalExpenses').textContent = totalExpenses.toFixed(2);
+            document.getElementById('leftover').textContent = leftover.toFixed(2);
+
+            const barFill = document.getElementById('barFill');
+            const statusText = document.getElementById('statusText');
+
+            if (goal > 0) {
+                const percent = Math.max(0, Math.min(100, (leftover / goal) * 100));
+                barFill.style.width = percent + '%';
+                if (leftover >= goal) {
+                    barFill.style.backgroundColor = '#2e8b57';
+                    statusText.textContent = 'Nice! You hit your monthly savings goal.';
+                } else if (leftover >= 0) {
+                    barFill.style.backgroundColor = '#d97706';
+                    statusText.textContent = 'You are ' + percent.toFixed(0) + '% of the way to your goal.';
+                } else {
+                    barFill.style.backgroundColor = '#dc2626';
+                    statusText.textContent = 'Over budget! Expenses exceed income.';
+                }
+            } else {
+                barFill.style.width = leftover >= 0 ? '100%' : '0%';
+                statusText.textContent = leftover >= 0 ? 'You are within budget!' : 'Over budget!';
+            }
+
+            document.getElementById('results').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
